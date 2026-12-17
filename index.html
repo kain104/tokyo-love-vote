@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>給我投票！東京修羅場 〜金黃色的純友誼〜</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- ================= TITLE SCREEN ================= -->
+  <section id="title-screen" class="screen active">
+    <div class="title-bg"></div>
+    <div class="ginkgo-layer" id="title-ginkgo"></div>
+    <div class="title-card">
+      <div class="title-badge">📍 TOKYO 2026.12 ‧ 真人改編惡搞戀愛模擬</div>
+      <h1 class="game-title">
+        <span class="title-accent">給我投票！</span><br />
+        東京修羅場
+      </h1>
+      <p class="game-subtitle">〜在東京大神宮一次求兩支籤的我，是不是搞錯了什麼〜</p>
+
+      <div class="title-cast-preview">
+        <div class="cast-chip"><span>💛</span> 小峮（海外赴約）</div>
+        <div class="cast-chip"><span>💙</span> 元寶（大阪殺來）</div>
+        <div class="cast-chip"><span>🍲</span> 時寧（東京地頭蛇）</div>
+        <div class="cast-chip secret-chip"><span>❓</span> 神秘天選之籤</div>
+      </div>
+
+      <p class="title-desc">
+        你將化身嘴硬心軟的主角<strong>「小謙」</strong>。<br />
+        面對國外飛來的<strong>小峮</strong>、大阪殺來的<strong>元寶</strong>、在旁失控的<strong>時寧</strong>，<br />
+        還有 24 小時在 LINE 群組<strong>「給我投票」</strong>吃瓜起鬨的一票損友——<br />
+        你能在橫濱海邊安全下莊，還是被踢出群組？
+      </p>
+
+      <div class="title-actions">
+        <button id="btn-start" class="btn-primary pulse-btn">💘 開始東京修羅場</button>
+        <div class="title-sub-actions">
+          <button id="btn-open-gallery" class="btn-secondary">🏆 結局圖鑑 (<span id="title-ending-count">0</span>/6)</button>
+          <button id="btn-title-sound" class="btn-secondary">🔊 音效：開</button>
+        </div>
+      </div>
+      <div class="title-footer">本作品純屬朋友群組娛樂惡搞 ‧ 建議開啟音效遊玩</div>
+    </div>
+  </section>
+
+  <!-- ================= MAIN GAME SCREEN ================= -->
+  <section id="game-screen" class="screen">
+    <div class="game-layout">
+      <!-- LEFT / MAIN: Visual Novel Stage -->
+      <div class="vn-container" id="vn-container">
+        <!-- Background Image Layer -->
+        <div class="bg-layer" id="bg-layer"></div>
+        <div class="bg-overlay"></div>
+        <div class="fx-layer" id="fx-layer"></div>
+
+        <!-- Top HUD Bar -->
+        <header class="hud-bar">
+          <div class="hud-left">
+            <span class="chapter-pill" id="chapter-pill">Day 1 ‧ 東大銀杏大道</span>
+          </div>
+          <div class="hud-meters">
+            <div class="meter-item" title="小峮好感度">
+              <span class="meter-label">💛 小峮</span>
+              <div class="meter-track"><div class="meter-fill chun-fill" id="meter-chun" style="width: 35%"></div></div>
+              <span class="meter-val" id="val-chun">35</span>
+            </div>
+            <div class="meter-item" title="元寶好感度">
+              <span class="meter-label">💙 元寶</span>
+              <div class="meter-track"><div class="meter-fill yuanbao-fill" id="meter-yuanbao" style="width: 35%"></div></div>
+              <span class="meter-val" id="val-yuanbao">35</span>
+            </div>
+            <div class="meter-item danger" title="修羅場翻車危機（滿100直接翻車！）">
+              <span class="meter-label">🔥 修羅場</span>
+              <div class="meter-track"><div class="meter-fill danger-fill" id="meter-danger" style="width: 10%"></div></div>
+              <span class="meter-val" id="val-danger">10%</span>
+            </div>
+          </div>
+          <div class="hud-controls">
+            <button id="btn-mobile-line" class="hud-btn line-toggle-btn" title="開啟給我投票群組">
+              💬 <span class="badge hidden" id="mobile-unread-badge">0</span>
+            </button>
+            <button id="btn-sound" class="hud-btn" title="切換音效">🔊</button>
+            <button id="btn-gallery-ingame" class="hud-btn" title="結局圖鑑">🏆</button>
+            <button id="btn-restart-ingame" class="hud-btn" title="重新開始">↺</button>
+          </div>
+        </header>
+
+        <!-- Floating Delta Toast (+15 💛 etc.) -->
+        <div class="delta-toast-container" id="delta-toast-container"></div>
+
+        <!-- Mobile LINE Notification Toast Banner -->
+        <div class="line-toast hidden" id="line-toast">
+          <div class="line-toast-icon">LINE</div>
+          <div class="line-toast-body">
+            <div class="line-toast-sender" id="line-toast-sender">給我投票</div>
+            <div class="line-toast-text" id="line-toast-text">新訊息！</div>
+          </div>
+        </div>
+
+        <!-- Character Portrait Stage -->
+        <div class="portrait-stage" id="portrait-stage">
+          <div class="portrait-slot hidden" id="portrait-left">
+            <img src="" alt="" />
+            <div class="portrait-tag"></div>
+          </div>
+          <div class="portrait-slot hidden" id="portrait-center">
+            <img src="" alt="" />
+            <div class="portrait-tag"></div>
+          </div>
+          <div class="portrait-slot hidden" id="portrait-right">
+            <img src="" alt="" />
+            <div class="portrait-tag"></div>
+          </div>
+        </div>
+
+        <!-- Choice Container -->
+        <div class="choices-overlay hidden" id="choices-overlay">
+          <div class="choices-prompt" id="choices-prompt">小謙的抉擇</div>
+          <div class="choices-list" id="choices-list"></div>
+        </div>
+
+        <!-- Dialogue Box -->
+        <div class="dialogue-wrapper" id="dialogue-wrapper">
+          <div class="dialogue-box" id="dialogue-box">
+            <div class="speaker-bar">
+              <span class="speaker-name" id="speaker-name">旁白</span>
+              <span class="speaker-sub" id="speaker-sub"></span>
+            </div>
+            <div class="dialogue-text" id="dialogue-text"></div>
+            <div class="dialogue-footer">
+              <span class="tap-hint" id="tap-hint">點擊或按空白鍵繼續 ▼</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT: Live LINE Group Chat ("給我投票") -->
+      <aside class="line-panel" id="line-panel">
+        <div class="line-header">
+          <div class="line-header-left">
+            <span class="line-dot"></span>
+            <div>
+              <div class="line-title">給我投票 (11)</div>
+              <div class="line-subtitle">東京連線吃瓜實況中 🔥</div>
+            </div>
+          </div>
+          <button id="btn-close-line" class="line-close-btn">✕</button>
+        </div>
+
+        <div class="line-messages" id="line-messages">
+          <div class="line-system-msg">2026.12.16 星期三 ‧ 群組已連線</div>
+        </div>
+
+        <div class="line-footer-bar">
+          <div class="line-fake-input" id="line-status-text">損友們正在窺屏中...</div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ================= SPOOF MINI-GAME OVERLAY ================= -->
+  <section id="minigame-overlay" class="modal-overlay hidden">
+    <div class="minigame-card">
+      <div class="mg-header">
+        <div class="mg-badge">🎮 緊急惡搞小遊戲</div>
+        <h2 class="mg-title">雙邊進行！神祕「咖啡廳」端水防翻車大作戰</h2>
+        <p class="mg-subtitle" id="mg-subtitle">限時內穩住兩邊＋千萬別切錯視窗把私訊發進大群組！</p>
+      </div>
+
+      <!-- Intro View -->
+      <div id="mg-intro" class="mg-body">
+        <div class="mg-rules-box">
+          <p>☕ <strong>現況危機：</strong>你跟小峮在「台灣人開的咖啡廳」，大阪殺來的元寶剛入座，結果群組全員起鬨說你們在<strong>偷泡溫泉</strong>！</p>
+          <p>⚖️ <strong>玩法：</strong>連續 <strong>3 回合</strong>，每回合 <strong>12 秒</strong>！看清楚現場台詞與 LINE 群組起鬨，選一個最神（或最瘋）的應對方式！</p>
+          <p>⚠️ <strong>警告：</strong>其中藏著<strong>「雙邊進行切錯視窗」</strong>的自爆陷阱按鈕，手滑點下去修羅場直接起飛！</p>
+        </div>
+        <button id="btn-mg-start" class="btn-primary">🔥 開始端水（3 回合）</button>
+      </div>
+
+      <!-- Active Play View -->
+      <div id="mg-play" class="mg-body hidden">
+        <div class="mg-status-row">
+          <span class="mg-round-pill" id="mg-round-pill">Round 1 / 3</span>
+          <div class="mg-timer-wrap">
+            <span>⏱️</span>
+            <div class="mg-timer-track"><div class="mg-timer-bar" id="mg-timer-bar"></div></div>
+            <span id="mg-timer-text">12s</span>
+          </div>
+        </div>
+
+        <div class="mg-balance-wrap">
+          <span class="bal-label">💛 小峮</span>
+          <div class="bal-track">
+            <div class="bal-center-mark"></div>
+            <div class="bal-pointer" id="mg-bal-pointer" style="left: 50%">☕</div>
+          </div>
+          <span class="bal-label">元寶 💙</span>
+        </div>
+
+        <div class="mg-crisis-box">
+          <div class="mg-crisis-live" id="mg-crisis-live"></div>
+          <div class="mg-crisis-group" id="mg-crisis-group"></div>
+        </div>
+
+        <div class="mg-options" id="mg-options"></div>
+        <div class="mg-feedback hidden" id="mg-feedback"></div>
+      </div>
+
+      <!-- Result View -->
+      <div id="mg-result" class="mg-body hidden">
+        <div class="mg-result-rank" id="mg-result-rank">🏆 端水大師</div>
+        <p class="mg-result-desc" id="mg-result-desc"></p>
+        <div class="mg-result-stats" id="mg-result-stats"></div>
+        <button id="btn-mg-continue" class="btn-primary">繼續前往橫濱海邊 ➡️</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= ENDING SCREEN ================= -->
+  <section id="ending-screen" class="screen">
+    <div class="ending-bg" id="ending-bg"></div>
+    <div class="ending-card">
+      <div class="ending-badge" id="ending-badge">TRUE END A</div>
+      <div class="ending-portrait-wrap" id="ending-portrait-wrap">
+        <img id="ending-portrait" src="" alt="" />
+      </div>
+      <h2 class="ending-title" id="ending-title">《金黃色的合照》</h2>
+      <p class="ending-epilogue" id="ending-epilogue"></p>
+
+      <div class="ending-group-reaction" id="ending-group-reaction"></div>
+
+      <div class="ending-stats-row" id="ending-stats-row"></div>
+
+      <div class="ending-actions">
+        <button id="btn-share-result" class="btn-primary">📋 複製戰績貼回 LINE 群組</button>
+        <div class="ending-sub-actions">
+          <button id="btn-ending-gallery" class="btn-secondary">🏆 結局圖鑑 (<span id="ending-count-end">1</span>/6)</button>
+          <button id="btn-play-again" class="btn-secondary">🔄 再玩一次刷別線</button>
+        </div>
+      </div>
+      <div class="copy-toast hidden" id="copy-toast">✅ 已複製！快去貼進「給我投票」群組炫耀吧！</div>
+    </div>
+  </section>
+
+  <!-- ================= ENDING GALLERY MODAL ================= -->
+  <section id="gallery-modal" class="modal-overlay hidden">
+    <div class="gallery-card">
+      <div class="gallery-header">
+        <h3>🏆 給我投票！結局收集圖鑑</h3>
+        <button id="btn-close-gallery" class="line-close-btn dark">✕</button>
+      </div>
+      <p class="gallery-hint">共 6 種惡搞與真愛結局（包含 1 個超神秘東京大神宮隱藏彩蛋線！）</p>
+      <div class="gallery-grid" id="gallery-grid"></div>
+      <div class="gallery-footer">
+        <button id="btn-reset-save" class="btn-ghost">🗑️ 清除收集紀錄</button>
+      </div>
+    </div>
+  </section>
+
+  <script src="script_data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
